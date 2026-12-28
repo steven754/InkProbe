@@ -1,0 +1,20 @@
+#!/bin/bash
+# 卸载回调：仅当用户在卸载向导明确选择「删除数据」时，
+# 才删除应用自己的 var 目录内容（含 探针配置与巡检记录）；默认保留。
+if [ "${wizard_delete_data:-keep}" != "delete" ]; then
+    exit 0
+fi
+var_dir="${TRIM_PKGVAR:-}"
+case "$var_dir" in
+    /*/inkprobe|/*/inkprobe/) ;;
+    *) exit 0 ;;
+esac
+trimmed="${var_dir%/}"
+case "$trimmed" in
+    /*/*/*) ;;
+    *) exit 0 ;;
+esac
+if [ -d "$trimmed" ]; then
+    find "$trimmed" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+fi
+exit 0

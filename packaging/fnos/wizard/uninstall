@@ -1,0 +1,27 @@
+[
+  {
+    "stepTitle": "卸载墨探",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_delete_data",
+        "label": "应用数据处理",
+        "initValue": "keep",
+        "options": [
+          {
+            "label": "保留数据（探针配置与巡检记录保留，重装可继续用）",
+            "value": "keep"
+          },
+          {
+            "label": "删除数据（删除全部探针配置与记录，不可恢复）",
+            "value": "delete"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "默认保留数据。选择删除数据将清除墨探保存的全部探针配置、巡检记录与通知设置，无法找回。"
+      }
+    ]
+  }
+]

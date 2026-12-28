@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>墨探 · InkProbe</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef2f8;color:#1c2733}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:216px;background:#fff;border-right:1px solid #e6ebf2;padding:22px 16px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:11px;padding:2px 8px 20px}
+.seal{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#2f7bff,#1a5fe0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;position:relative;box-shadow:0 6px 14px rgba(47,123,255,.35)}
+.seal:after{content:"";position:absolute;right:5px;bottom:5px;width:7px;height:7px;border-radius:50%;background:#3a9d74;border:2px solid #fff}
+.logo b{font-size:19px;letter-spacing:1px}.logo span{display:block;font-size:11px;color:#8a97a8;font-weight:400;letter-spacing:.5px}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#4a5a6d;text-decoration:none;font-size:14px}
+.nav a.on{background:#eaf2ff;color:#1a5fe0;font-weight:600}
+.nav .ic{width:18px;text-align:center}
+.side .foot{margin-top:auto;background:linear-gradient(150deg,#f2f7ff,#e8f0fe);border-radius:14px;padding:14px;font-size:12px;color:#5b6b7f;line-height:1.6}
+.side .foot b{color:#1a5fe0;font-size:13px}
+/* main */
+.main{flex:1;padding:26px 30px;min-width:0}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.head h1{font-size:23px}.head p{color:#8a97a8;font-size:13px;margin-top:4px}
+.btn{background:linear-gradient(145deg,#2f7bff,#1a5fe0);color:#fff;border:0;border-radius:11px;padding:11px 20px;font-size:14px;font-weight:600;box-shadow:0 6px 14px rgba(47,123,255,.3);cursor:pointer}
+.btn.ghost{background:#fff;color:#4a5a6d;box-shadow:none;border:1px solid #dde5ef}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px rgba(28,50,90,.05)}
+.stat .lab{font-size:12px;color:#8a97a8;display:flex;gap:6px;align-items:center}
+.stat .num{font-size:30px;font-weight:700;margin-top:7px}.stat .num small{font-size:14px;color:#8a97a8;font-weight:500}
+.stat .sub{font-size:12px;margin-top:5px;color:#8a97a8}
+.up{color:#2e8b62}.down{color:#c9504f}.warn{color:#b57f2a}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot.g{background:#3a9d74;box-shadow:0 0 0 3px #e3f1ea}.dot.r{background:#cf5f5e;box-shadow:0 0 0 3px #f8e7e7}.dot.y{background:#c9973f;box-shadow:0 0 0 3px #f6eeda}
+.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;margin-bottom:14px}
+.grid2{grid-template-columns:1fr 1fr}
+.card h3{font-size:15px;margin-bottom:4px}.card .hint{font-size:12px;color:#8a97a8}
+.bars{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:14px}
+.bars i{flex:1;background:#7fbfa3;border-radius:2px;opacity:.75}.bars i.bad{background:#d98a89;opacity:1}.bars i.slow{background:#dcbd85;opacity:1}
+.alert{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f0f3f8;font-size:13px}
+.alert:last-child{border:0}.alert p{color:#8a97a8;font-size:12px;margin-top:2px}.alert time{margin-left:auto;color:#a5b1c2;font-size:12px;flex-shrink:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:#8a97a8;font-size:12px;font-weight:500;padding:7px 12px;border-bottom:1px solid #edf1f7}
+td{padding:8px 12px;border-bottom:1px solid #f4f7fb;vertical-align:middle}
+tr:last-child td{border:0}
+.name{font-weight:600;display:flex;align-items:center;gap:8px;line-height:1.35}
+.url{color:#8a97a8;font-size:12px;margin-top:1px;line-height:1.35;font-family:ui-monospace,Menlo,monospace}
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+.tag.page{background:#eef3fb;color:#3a6bc0}.tag.api{background:#f1eef8;color:#7663ad}.tag.cert{background:#faf3e3;color:#a1762a}.tag.tcp{background:#e9f4f1;color:#2e7d6b}
+.code{font-family:ui-monospace,Menlo,monospace;font-weight:600}
+.lat{font-weight:600}.muted{color:#8a97a8}
+tr.bad td{background:#fdf5f5}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.search{flex:1;background:#f4f7fb;border:1px solid #e6ebf2;border-radius:10px;padding:9px 14px;color:#8a97a8;font-size:13px}
+.chip{font-size:12.5px;padding:7px 14px;border-radius:20px;background:#f4f7fb;color:#5b6b7f}.chip.on{background:#1a5fe0;color:#fff;font-weight:600}
+/* detail */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{min-width:0}.field label{font-size:12.5px;color:#5b6b7f;display:block;margin-bottom:7px;font-weight:500}
+.input{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f8fafc;border:1px solid #e2e9f2;border-radius:10px;padding:11px 13px;font-size:13.5px}
+.input.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.full{grid-column:1/-1}
+.seg{display:flex;background:#f0f4fa;border-radius:10px;padding:3px;gap:3px}
+.seg span{flex:1;text-align:center;padding:8px;border-radius:8px;font-size:13px;color:#5b6b7f}
+.seg span.on{background:#fff;color:#1a5fe0;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.rule{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #edf1f7;border-radius:11px;padding:12px 14px;font-size:13px;margin-bottom:9px}
+.rule b{font-weight:600}.rule .v{margin-left:auto;font-family:ui-monospace,Menlo,monospace;color:#1a5fe0;font-weight:600}
+.switch{width:38px;height:22px;border-radius:20px;background:#3a9d74;position:relative;flex-shrink:0}
+.switch:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.mmeta{display:none}.name .tag{display:none}.bottomnav{display:none}
+@media(max-width:640px){
+ .side{display:none}.main{padding:18px 16px 86px}
+ .stats{grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:14px}.stat .num{font-size:23px}
+ .stats .card:nth-child(4),.stats .card:nth-child(5){display:none}
+ .grid,.grid2{grid-template-columns:1fr}.form{grid-template-columns:1fr}
+ table thead{display:none}table,tbody,tr,td{display:block}
+ .name .tag{display:inline-block}
+ tr{position:relative;padding:11px 12px 11px 15px;margin-bottom:9px;background:#fbfcfe;border:1px solid #edf1f7;border-radius:13px}
+ tr:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#a9cfbc}
+ tr.bad{background:#fdf7f7;border-color:#f3e2e2}tr.bad:before{background:#d98a89}
+ tr.slow:before{background:#dcbd85}
+ td{border:0;padding:0}td.hideM,td.code,td.lat{display:none}
+ .name{font-size:14.5px}.url{margin:3px 0 9px 16px}
+ .mmeta{display:flex;gap:14px;margin-left:16px;padding-top:9px;border-top:1px dashed #e6ebf2}
+ .mmeta div{font-size:11px;color:#93a3b5;line-height:1.5}
+ .mmeta b{display:block;font-size:13px;color:#33465c;font-weight:600}
+ .search{flex-basis:100%}
+ .head p{max-width:190px}
+ .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e6ebf2;padding:10px 8px 16px;justify-content:space-around;font-size:11px;color:#8a97a8}
+ .bottomnav b{color:#1a5fe0}.bottomnav div{text-align:center;line-height:1.7}
+ .head h1{font-size:20px}.head{margin-bottom:14px}
+ .bars{height:18px;margin-top:8px}.alert{padding:7px 0}
+ .grid svg{width:100%;height:58px}.card{padding:13px 15px}
+ .stats .card{padding:11px 13px}.stat .num{font-size:21px;margin-top:4px}
+ .main{padding-top:14px}.grid{gap:10px;margin-bottom:10px}.stats{margin-bottom:10px}
+ .grid .card:nth-child(2) .alert:nth-child(n+5){display:none}
+ .stat .sub{font-size:11px;line-height:1.45}
+}
+</style>
+<style>
+input.input,select.input,textarea.input{width:100%;color:#1c2733;outline:none}
+textarea.input{white-space:normal;min-height:64px;resize:vertical}
+input.input:focus,select.input:focus,textarea.input:focus{border-color:#2f7bff;background:#fff}
+.nav a{cursor:pointer}.chip{cursor:pointer;border:0}.seg span{cursor:pointer}
+.act{display:flex;gap:6px;flex-wrap:nowrap}td.hideM,td.code,td.lat{white-space:nowrap}.url{word-break:break-all}th{white-space:nowrap}.mini{white-space:nowrap;border:1px solid #dde5ef;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;color:#4a5a6d;cursor:pointer}
+.mini:hover{color:#1a5fe0;border-color:#bcd4fb}.mini.danger:hover{color:#c9504f;border-color:#f0c9c9}
+.modal{position:fixed;inset:0;background:rgba(20,35,60,.45);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;z-index:50;overflow:auto}
+.modal.open{display:flex}.sheet{background:#fff;border-radius:18px;max-width:860px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.sheet h2{font-size:19px;margin-bottom:4px}.sheet .hint{color:#8a97a8;font-size:12.5px;margin-bottom:18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c2733;color:#fff;padding:11px 20px;border-radius:12px;font-size:13.5px;display:none;z-index:99;max-width:90vw}
+.empty{text-align:center;padding:46px 20px;color:#8a97a8}.empty b{color:#33465c;font-size:16px;display:block;margin-bottom:8px}
+.checkline{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:#4a5a6d;padding:6px 0}
+.bottomnav div{cursor:pointer;background:none;border:0;font:inherit;color:inherit}.bottomnav div.on{color:#1a5fe0;font-weight:700}
+@media(max-width:640px){td.acts{display:block;margin:10px 0 2px 16px}.sheet{padding:18px 16px}.head .btn{padding:10px 14px}}
+</style></head><body>
+<div class="app">
+<aside class="side">
+ <div class="logo"><div class="seal">探</div><div><b>墨探</b><span>InkProbe</span></div></div>
+ <nav class="nav" id="nav">
+  <a data-page="overview" class="on"><span class="ic">◎</span>探针总览</a>
+  <a data-page="records"><span class="ic">☰</span>巡检记录</a>
+  <a data-page="alerts"><span class="ic">⚠</span>告警中心</a>
+  <a data-page="settings"><span class="ic">⚙</span>设置</a>
+ </nav>
+ <div class="foot" id="sidefoot"><b>巡检运行中</b><br>加载中…</div>
+</aside>
+<main class="main" id="main">加载中…</main>
+</div>
+<nav class="bottomnav" id="bottomnav">
+ <div data-page="overview" class="on">◎<br>总览</div><div data-page="records">☰<br>记录</div><div data-page="alerts">⚠<br>告警</div><div data-page="settings">⚙<br>设置</div>
+</nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+let S=null,page=(new URLSearchParams(location.search).get('page')||'overview'),filter='all',query='',groupF='';
+if(!['overview','records','alerts','settings'].includes(page))page='overview';
+const TYPES={page:'页面',api:'接口',tcp:'TCP',cert:'证书'};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+const BASE=location.pathname.endsWith('/')?location.pathname:location.pathname+'/';
+async function api(path,body){const r=await fetch(BASE+path.replace(/^\//,''),body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('请求失败 '+r.status));return d}
+function ago(t){if(!t)return '未巡检';const s=(Date.now()-new Date(t))/1000;if(s<60)return Math.max(1,Math.floor(s))+' 秒前';if(s<3600)return Math.floor(s/60)+' 分钟前';if(s<86400)return Math.floor(s/3600)+' 小时前';return Math.floor(s/86400)+' 天前'}
+function intervalText(s){if(s<60)return s+' 秒';if(s<3600)return (s/60)+' 分钟';if(s<86400)return (s/3600)+' 小时';return '24 小时'}
+function addr(p){return p.type=='tcp'?p.host+':'+p.port:(p.url||p.host||'')}
+function statusOf(p){if(!p.enabled)return['y','已停用'];if(!p.last)return['y','待巡检'];return p.last.ok?['g','正常']:['r','异常']}
+async function load(){try{S=await api('/api/state');setPage(page)}catch(e){if(/登录/.test(e.message)){renderLogin()}else{$('#main').innerHTML='<div class="card empty"><b>加载失败</b>'+esc(e.message)+'</div>'}}}
+function renderLogin(){$('#main').innerHTML=`<div style="max-width:380px;margin:8vh auto"><div class="card" style="padding:30px 28px"><div class="logo" style="padding:0 0 14px"><div class="seal">探</div><div><b>墨探</b><span>InkProbe · 独立端口登录</span></div></div>
+<p class="hint" style="margin-bottom:16px;line-height:1.7">输入安装时设置的密码。从飞牛桌面打开则无需登录（管理员）。</p>
+<div class="field"><label>密码</label><input class="input" type="password" id="login-pw" onkeydown="if(event.key=='Enter')doLogin()"></div>
+<button class="btn" style="width:100%;margin-top:16px" onclick="doLogin()">登录</button></div></div>`;setTimeout(()=>document.getElementById('login-pw')?.focus(),50)}
+async function doLogin(){try{await api('/api/login',{password:document.getElementById('login-pw').value});load()}catch(e){toast(e.message)}}
+function setPage(p){page=p;document.querySelectorAll('#nav a,#bottomnav div').forEach(a=>a.classList.toggle('on',a.dataset.page==p));render()}
+document.querySelectorAll('#nav a,#bottomnav div').forEach(a=>a.onclick=()=>setPage(a.dataset.page));
+function trendSVG(){
+ const tr=S.trend||[];const max=Math.max(100,...tr.map(b=>b.avgMs));
+ const pts=tr.map((b,i)=>[34+i*(606/23),138-(b.avgMs/max)*118]);
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ const bars=tr.map(b=>`<i title="${b.hour} 可用率 ${b.n?b.avail.toFixed(1)+'%':'无数据'}" style="height:${b.n?Math.round(25+b.avail*0.65):14}%" class="${b.n&&b.avail<90?'bad':b.n&&b.avail<100?'slow':''}"></i>`).join('');
+ return `<svg viewBox="0 0 640 168" preserveAspectRatio="none" style="width:100%;margin-top:10px"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7bff" stop-opacity=".28"/><stop offset="1" stop-color="#2f7bff" stop-opacity="0"/></linearGradient></defs>
+ <g stroke="#e8eef6"><line x1="34" y1="20" x2="640" y2="20"/><line x1="34" y1="59" x2="640" y2="59"/><line x1="34" y1="99" x2="640" y2="99"/><line x1="34" y1="138" x2="640" y2="138"/><line x1="185" y1="10" x2="185" y2="138"/><line x1="337" y1="10" x2="337" y2="138"/><line x1="488" y1="10" x2="488" y2="138"/></g>
+ <g font-size="10.5" fill="#a5b1c2"><text x="0" y="24">${Math.round(max)}</text><text x="0" y="63">${Math.round(max*2/3)}</text><text x="0" y="103">${Math.round(max/3)}</text><text x="8" y="142">0</text><text x="34" y="160">24 小时前</text><text x="300" y="160">12 小时前</text><text x="612" y="160">现在</text></g>
+ <path d="${line} L640,138 L34,138 Z" fill="url(#g)"/><path d="${line}" fill="none" stroke="#2f7bff" stroke-width="2.5" stroke-linecap="round"/></svg>
+ <div class="bars">${bars}</div><div class="hint" style="margin-top:8px">每格 1 小时可用状态 · 绿正常 黄有异常 红可用率低</div>`;
+}
+function render(){
+ if(!S)return;
+ const st=S.stats;
+ $('#sidefoot').innerHTML=`<b>${st.down?'有探针异常':'巡检运行中'}</b><br>${st.total} 个探针 · 正常 ${st.ok} · 异常 ${st.down}<br>24 小时可用率 ${st.has24?st.avail24.toFixed(1)+'%':'暂无数据'}`;
+ if(page=='overview')renderOverview();else if(page=='records')renderRecords();else if(page=='alerts')renderAlerts();else renderSettings();
+}
+function renderOverview(){
+ const st=S.stats;const counts={};S.probes.forEach(p=>counts[p.type]=(counts[p.type]||0)+1);
+ let list=S.probes.filter(p=>{
+   if(filter=='down'&&!(p.last&&!p.last.ok))return false;
+   if(filter!='all'&&filter!='down'&&p.type!=filter)return false;
+   if(groupF&&p.group!=groupF)return false;
+   if(query&&!(p.name+addr(p)+(p.group||'')).toLowerCase().includes(query.toLowerCase()))return false;
+   return true});
+ const rows=list.map(p=>{const[cls,label]=statusOf(p);const code=p.last?(p.type=='tcp'||p.type=='cert'?label:(p.last.statusCode||'—')):'—';
+  return `<tr class="${cls=='r'?'bad':''}"><td><div class="name"><span class="dot ${cls}"></span>${esc(p.name)}<span class="tag ${p.type}" style="margin-left:auto">${TYPES[p.type]}</span></div>
+  <div class="url">${esc(addr(p))}${p.group?' · '+esc(p.group):''}</div>
+  <div class="mmeta"><div>状态<b class="${cls=='r'?'down':''}">${code}</b></div><div>响应<b>${p.last?p.last.ms+' ms':'—'}</b></div><div>上次巡检<b>${p.last?ago(p.last.at):'—'}</b></div><div>间隔<b>每 ${intervalText(p.intervalSec)}</b></div></div></td>
+  <td class="hideM"><span class="tag ${p.type}">${TYPES[p.type]}</span></td>
+  <td class="code ${cls=='r'?'down':''}">${code}<div class="muted" style="font-size:11px;font-weight:400">${p.last?esc(p.last.message):label}</div></td>
+  <td class="lat">${p.last?p.last.ms+' ms':'—'}<div class="muted" style="font-size:11px;font-weight:400">${p.hasAvail?'24h '+p.avail24.toFixed(1)+'%':''}</div></td>
+  <td class="muted hideM">${p.last?ago(p.last.at):'—'}</td><td class="muted hideM">每 ${intervalText(p.intervalSec)}</td>
+  <td class="acts"><div class="act"><button class="mini" onclick="checkNow('${p.id}')">巡检</button><button class="mini" onclick="editProbe('${p.id}')">编辑</button><button class="mini" onclick="toggleP('${p.id}')">${p.enabled?'停用':'启用'}</button></div></td></tr>`}).join('');
+ const alerts=(S.alerts||[]).slice(0,4).map(a=>`<div class="alert"><span class="dot ${a.kind=='down'?'r':'g'}" style="margin-top:4px"></span><div><b>${esc(a.probeName)}${a.kind=='down'?' 异常':' 已恢复'}</b><p>${esc(a.message)}</p></div><time>${ago(a.at)}</time></div>`).join('')||'<div class="alert"><div><b>暂无告警</b><p>异常与恢复都会出现在这里</p></div></div>';
+ $('#main').innerHTML=`
+ <div class="head"><div><h1>探针总览</h1><p>页面、接口、TCP 端口与证书定时巡检，异常第一时间提醒</p></div><button class="btn" onclick="editProbe('')">＋ 新建探针</button></div>
+ <div class="stats">
+  <div class="card stat"><div class="lab">全部探针</div><div class="num">${st.total}</div><div class="sub">页面 ${counts.page||0} · 接口 ${counts.api||0} · TCP ${counts.tcp||0} · 证书 ${counts.cert||0}</div></div>
+  <div class="card stat"><div class="lab"><span class="dot g"></span>正常</div><div class="num up">${st.ok}</div><div class="sub">待巡检/停用 ${st.unknown}</div></div>
+  <div class="card stat"><div class="lab"><span class="dot r"></span>异常</div><div class="num down">${st.down}</div><div class="sub">${st.down?'点异常筛选查看':'全部正常'}</div></div>
+  <div class="card stat"><div class="lab">平均响应</div><div class="num">${st.avgMs}<small> ms</small></div><div class="sub">最近一轮各探针</div></div>
+  <div class="card stat"><div class="lab">24 小时可用率</div><div class="num">${st.has24?st.avail24.toFixed(1):'—'}<small>${st.has24?'%':''}</small></div><div class="sub">7 天 ${st.has7?st.avail7.toFixed(1)+'%':'暂无数据'}</div></div>
+ </div>
+ <div class="grid"><div class="card"><h3>响应时间趋势</h3><div class="hint">全部探针 · 最近 24 小时 · 单位 ms</div>${trendSVG()}</div>
+ <div class="card"><h3>最近告警</h3><div class="hint">异常与恢复都会通知</div>${alerts}</div></div>
+ <div class="card"><div class="toolbar"><input class="search" placeholder="⌕ 搜索探针名称或地址" value="${esc(query)}" oninput="query=this.value;renderOverviewKeep(this)">
+ ${[['all','全部'],['page','页面'],['api','接口'],['tcp','TCP'],['cert','证书'],['down','异常']].map(([k,v])=>`<button class="chip ${filter==k?'on':''}" onclick="filter='${k}';render()">${v}</button>`).join('')}
+ ${S.groups.length?`<select class="chip" onchange="groupF=this.value;render()"><option value="">全部分组</option>${S.groups.map(g=>`<option ${groupF==g?'selected':''}>${esc(g)}</option>`).join('')}</select>`:''}
+ </div>
+ ${S.probes.length?`<table><thead><tr><th>探针</th><th>类型</th><th>状态</th><th>响应</th><th>上次巡检</th><th>间隔</th><th>操作</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">没有符合条件的探针</td></tr>'}</tbody></table>`
+ :`<div class="empty"><b>还没有探针</b>新建一个页面、接口、TCP 端口或证书探针，墨探会定时巡检并在异常时提醒。<br><br><button class="btn" onclick="editProbe('')">＋ 新建探针</button></div>`}
+ </div>`;
+}
+function renderOverviewKeep(el){const v=el.value,pos=el.selectionStart;renderOverview();const n=document.querySelector('.search');n.focus();n.setSelectionRange(pos,pos);n.value=v}
+function renderRecords(){
+ const rows=(S.records||[]).map(r=>`<tr class="${r.ok?'':'bad'}"><td><div class="name"><span class="dot ${r.ok?'g':'r'}"></span>${esc(r.probeName)}<span class="tag ${r.type}" style="margin-left:auto">${TYPES[r.type]||r.type}</span></div><div class="url">${esc(r.message)}</div><div class="mmeta"><div>状态<b>${r.statusCode||(r.ok?'正常':'异常')}</b></div><div>响应<b>${r.ms} ms</b></div><div>时间<b>${ago(r.at)}</b></div><div>尝试<b>${r.attempts} 次</b></div></div></td>
+ <td class="hideM"><span class="tag ${r.type}">${TYPES[r.type]||r.type}</span></td><td class="code ${r.ok?'':'down'}">${r.statusCode||(r.ok?'正常':'异常')}</td><td class="lat">${r.ms} ms</td><td class="muted hideM">${new Date(r.at).toLocaleString('zh-CN',{hour12:false})}</td><td class="muted hideM">${r.attempts} 次</td></tr>`).join('');
+ $('#main').innerHTML=`<div class="head"><div><h1>巡检记录</h1><p>最近 50 条 · 记录按设置保留天数滚动清理</p></div><button class="btn ghost" onclick="load()">刷新</button></div>
+ <div class="card">${rows?`<table><thead><tr><th>探针</th><th>类型</th><th>状态</th><th>响应</th><th>时间</th><th>尝试</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty"><b>暂无巡检记录</b>探针启用后会自动巡检。</div>'}</div>`;
+}
+function renderAlerts(){
+ const rows=(S.alerts||[]).map(a=>`<div class="alert"><span class="dot ${a.kind=='down'?'r':'g'}" style="margin-top:4px"></span><div><b>${esc(a.probeName)}${a.kind=='down'?' 异常':' 已恢复'}</b><p>${esc(a.message)}${a.channels?' · 通知：'+esc(a.channels):''}</p></div><time>${new Date(a.at).toLocaleString('zh-CN',{hour12:false})}</time></div>`).join('');
+ $('#main').innerHTML=`<div class="head"><div><h1>告警中心</h1><p>状态变化时记录，异常与恢复双通知</p></div><button class="btn ghost" onclick="setPage('settings')">通知设置</button></div>
+ <div class="card">${rows||'<div class="empty"><b>暂无告警</b>探针异常或恢复时会出现在这里。</div>'}</div>`;
+}
+function renderSettings(){
+ const s=S.settings;
+ $('#main').innerHTML=`<div class="head"><div><h1>设置</h1><p>通知渠道、默认间隔与记录保留</p></div><div style="display:flex;gap:10px"><button class="btn ghost" onclick="exportP()">导出探针</button><label class="btn ghost" style="cursor:pointer">导入探针<input type="file" accept=".json" style="display:none" onchange="importP(this)"></label><button class="btn" onclick="saveSettings()">保存设置</button></div></div>
+ <div class="grid"><div class="card"><h3>Webhook 通知</h3><div class="hint" style="margin-bottom:16px">支持企业微信、钉钉、飞书机器人与通用 JSON</div>
+  <div class="form"><div class="field"><label>类型</label><select class="input" id="s-webhookType">${[['generic','通用 JSON'],['wecom','企业微信'],['dingtalk','钉钉'],['feishu','飞书']].map(([k,v])=>`<option value="${k}" ${s.webhookType==k?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testWebhook()">发送测试</button></div>
+  <div class="field full"><label>Webhook 地址</label><input class="input mono" id="s-webhookUrl" value="${esc(s.webhookUrl||'')}" placeholder="https://…"></div></div></div>
+ <div class="card"><h3>巡检与保留</h3><div class="hint" style="margin-bottom:16px">新探针默认值与历史清理</div>
+  <div class="form"><div class="field"><label>默认巡检间隔（秒）</label><input class="input" type="number" id="s-defaultSec" value="${s.defaultSec||300}"></div>
+  <div class="field"><label>记录保留（天）</label><input class="input" type="number" id="s-retentionDays" value="${s.retentionDays||30}"></div></div>
+  <p class="hint" style="margin-top:14px;line-height:1.7">墨探经统一网关打开仅飞牛管理员可用；独立端口入口需密码登录。探针会从 NAS 向你填写的地址发出请求，请只探你有权监测的服务。</p></div></div>
+ <div class="card"><h3>邮件通知（SMTP）</h3><div class="hint" style="margin-bottom:16px">异常与恢复都会发邮件；密码只保存在 NAS 本地</div>
+  <div class="form">
+   <div class="field"><label>SMTP 服务器</label><input class="input" id="s-smtpHost" value="${esc(s.smtpHost||'')}" placeholder="smtp.example.com"></div>
+   <div class="field"><label>端口</label><input class="input" type="number" id="s-smtpPort" value="${s.smtpPort||465}"></div>
+   <div class="field"><label>账号</label><input class="input" id="s-smtpUser" value="${esc(s.smtpUser||'')}"></div>
+   <div class="field"><label>密码 / 授权码</label><input class="input" type="password" id="s-smtpPass" value="${esc(s.smtpPass||'')}"></div>
+   <div class="field"><label>发件人</label><input class="input" id="s-smtpFrom" value="${esc(s.smtpFrom||'')}" placeholder="留空用账号"></div>
+   <div class="field"><label>收件人（逗号分隔）</label><input class="input" id="s-smtpTo" value="${esc(s.smtpTo||'')}"></div>
+   <div class="field"><label>加密</label><select class="input" id="s-smtpTls">${[['tls','SSL/TLS（465）'],['starttls','STARTTLS（587）'],['none','不加密']].map(([k,v])=>`<option value="${k}" ${(s.smtpTls||'tls')==k?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testEmail()">发送测试邮件</button></div>
+  </div></div>
+
+ <div class="grid grid2" style="margin-top:14px">
+ <div class="card"><h3>Telegram 通知</h3><div class="hint" style="margin-bottom:16px">BotFather 建机器人拿 Token，先给机器人发一条消息，再查 Chat ID；NAS 需能访问 api.telegram.org，也可填自建反代地址</div>
+  <div class="form">
+   <div class="field full"><label>Bot Token</label><input class="input mono" type="password" id="s-telegramBotToken" value="${esc(s.telegramBotToken||'')}" placeholder="123456:ABC-DEF…"></div>
+   <div class="field"><label>Chat ID</label><input class="input mono" id="s-telegramChatId" value="${esc(s.telegramChatId||'')}" placeholder="如 123456789 或 -100…"></div>
+   <div class="field"><label>API 地址（可选）</label><input class="input mono" id="s-telegramApiUrl" value="${esc(s.telegramApiUrl||'')}" placeholder="https://api.telegram.org"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('telegram','Telegram')">发送测试</button></div>
+  </div></div>
+ <div class="card"><h3>Bark 通知</h3><div class="hint" style="margin-bottom:16px">iPhone 装 Bark App，复制里面的 Device Key；自建 Bark 服务器改服务器地址</div>
+  <div class="form">
+   <div class="field full"><label>Device Key</label><input class="input mono" type="password" id="s-barkKey" value="${esc(s.barkKey||'')}"></div>
+   <div class="field"><label>服务器（可选）</label><input class="input mono" id="s-barkServer" value="${esc(s.barkServer||'')}" placeholder="https://api.day.app"></div>
+   <div class="field"><label>分组（可选）</label><input class="input" id="s-barkGroup" value="${esc(s.barkGroup||'')}" placeholder="墨探"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('bark','Bark')">发送测试</button></div>
+  </div></div>
+ <div class="card"><h3>Server酱通知</h3><div class="hint" style="margin-bottom:16px">sct.ftqq.com 登录拿 SendKey，推送到微信</div>
+  <div class="form">
+   <div class="field full"><label>SendKey</label><input class="input mono" type="password" id="s-serverChanSendKey" value="${esc(s.serverChanSendKey||'')}" placeholder="SCT…"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('serverchan','Server酱')">发送测试</button></div>
+  </div></div>
+ <div class="card"><h3>PushPlus 通知</h3><div class="hint" style="margin-bottom:16px">pushplus.plus 登录拿 Token，默认推微信，也可选其他渠道</div>
+  <div class="form">
+   <div class="field full"><label>Token</label><input class="input mono" type="password" id="s-pushPlusToken" value="${esc(s.pushPlusToken||'')}"></div>
+   <div class="field"><label>渠道</label><select class="input" id="s-pushPlusChannel">${[['wechat','微信'],['webhook','Webhook'],['cp','企业微信'],['mail','邮件'],['sms','短信']].map(([k,v])=>`<option value="${k}" ${(s.pushPlusChannel||'wechat')==k?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div class="field"><label>群组编码 topic（可选）</label><input class="input mono" id="s-pushPlusTopic" value="${esc(s.pushPlusTopic||'')}"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('pushplus','PushPlus')">发送测试</button></div>
+  </div></div>
+ <div class="card"><h3>ntfy 通知</h3><div class="hint" style="margin-bottom:16px">手机装 ntfy App 订阅同名 Topic 即可收到；Topic 相当于密码，请起复杂一点；自建服务器改地址</div>
+  <div class="form">
+   <div class="field"><label>Topic</label><input class="input mono" id="s-ntfyTopic" value="${esc(s.ntfyTopic||'')}" placeholder="如 inkprobe-xxxxxx"></div>
+   <div class="field"><label>服务器（可选）</label><input class="input mono" id="s-ntfyServer" value="${esc(s.ntfyServer||'')}" placeholder="https://ntfy.sh"></div>
+   <div class="field"><label>访问令牌（可选）</label><input class="input mono" type="password" id="s-ntfyToken" value="${esc(s.ntfyToken||'')}"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('ntfy','ntfy')">发送测试</button></div>
+  </div></div>
+ <div class="card"><h3>通知说明</h3><div class="hint" style="line-height:1.9">填了哪种渠道，异常与恢复就同时发哪种；不填的不发。所有 Token、Key、密钥只保存在 NAS 本地，页面上掩码显示。每个渠道填完先点「发送测试」确认能收到，再点右上角「保存设置」。</div></div>
+ </div>
+ <div class="grid grid2">
+ <div class="card"><h3>阿里云短信</h3><div class="hint" style="margin-bottom:16px">用 RAM 子用户 AccessKey（只给短信权限）；签名与模板需先在阿里云短信服务审核通过；短信按条收费</div>
+  <div class="form">
+   <div class="field"><label>AccessKey ID</label><input class="input mono" id="s-aliyunSmsAccessKeyId" value="${esc(s.aliyunSmsAccessKeyId||'')}"></div>
+   <div class="field"><label>AccessKey Secret</label><input class="input mono" type="password" id="s-aliyunSmsAccessKeySecret" value="${esc(s.aliyunSmsAccessKeySecret||'')}"></div>
+   <div class="field"><label>短信签名</label><input class="input" id="s-aliyunSmsSignName" value="${esc(s.aliyunSmsSignName||'')}" placeholder="审核通过的签名"></div>
+   <div class="field"><label>模板 CODE</label><input class="input mono" id="s-aliyunSmsTemplateCode" value="${esc(s.aliyunSmsTemplateCode||'')}" placeholder="SMS_…"></div>
+   <div class="field full"><label>手机号（逗号分隔）</label><input class="input mono" id="s-aliyunSmsPhoneNumbers" value="${esc(s.aliyunSmsPhoneNumbers||'')}" placeholder="138…,139…"></div>
+   <div class="field full"><label>模板参数 JSON（{title} 标题、{text} 全文，变量名与模板一致）</label><input class="input mono" id="s-aliyunSmsTemplateParam" value="${esc(s.aliyunSmsTemplateParam||'')}" placeholder='{"content":"{title}"}'></div>
+   <div class="field"><label>RegionId（可选）</label><input class="input mono" id="s-aliyunSmsRegionId" value="${esc(s.aliyunSmsRegionId||'')}" placeholder="cn-hangzhou"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('aliyun-sms','阿里云短信')">发送测试短信</button></div>
+  </div></div>
+ <div class="card"><h3>腾讯云短信</h3><div class="hint" style="margin-bottom:16px">用 CAM 子用户 SecretId/Key（只给短信权限）；SdkAppId、签名、模板 ID 在腾讯云短信控制台；短信按条收费</div>
+  <div class="form">
+   <div class="field"><label>SecretId</label><input class="input mono" id="s-tencentSmsSecretId" value="${esc(s.tencentSmsSecretId||'')}"></div>
+   <div class="field"><label>SecretKey</label><input class="input mono" type="password" id="s-tencentSmsSecretKey" value="${esc(s.tencentSmsSecretKey||'')}"></div>
+   <div class="field"><label>SmsSdkAppId</label><input class="input mono" id="s-tencentSmsSdkAppId" value="${esc(s.tencentSmsSdkAppId||'')}"></div>
+   <div class="field"><label>短信签名</label><input class="input" id="s-tencentSmsSignName" value="${esc(s.tencentSmsSignName||'')}" placeholder="审核通过的签名"></div>
+   <div class="field"><label>模板 ID</label><input class="input mono" id="s-tencentSmsTemplateId" value="${esc(s.tencentSmsTemplateId||'')}"></div>
+   <div class="field"><label>地域（可选）</label><input class="input mono" id="s-tencentSmsRegion" value="${esc(s.tencentSmsRegion||'')}" placeholder="ap-guangzhou"></div>
+   <div class="field full"><label>手机号（逗号分隔，可带 +86）</label><input class="input mono" id="s-tencentSmsPhoneNumbers" value="${esc(s.tencentSmsPhoneNumbers||'')}" placeholder="138…,139…"></div>
+   <div class="field full"><label>模板参数（每行一个对应 {1}、{2}…，可用 {title}/{text}，留空发标题）</label><textarea class="input mono" id="s-tencentSmsTemplateParams" placeholder="{title}">${esc(s.tencentSmsTemplateParams||'')}</textarea></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" onclick="testNotify('tencent-sms','腾讯云短信')">发送测试短信</button></div>
+  </div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>独立端口入口</h3><div class="hint" style="margin-bottom:16px">直连端口 ${S.directPort||38476}（${S.ipv6?'IPv6 双栈':'仅 IPv4'}），密码登录，适合穿透/直连访问；端口与 IPv6 在应用设置向导里改，改后重启生效。当前${S.hasPassword?'已设置密码':'尚未设置密码'}。</div>
+  <div class="form"><div class="field"><label>当前密码（网关管理员重置可留空）</label><input class="input" type="password" id="pw-current"></div>
+  <div class="field"><label>新密码（至少 6 位）</label><input class="input" type="password" id="pw-new"></div>
+  <div class="field"><label>&nbsp;</label><div style="display:flex;gap:10px"><button class="btn ghost" onclick="changePw()">修改密码</button><button class="btn ghost" onclick="logout()">退出登录</button></div></div></div></div>`;
+}
+async function changePw(){try{await api('/api/change-password',{current:document.getElementById('pw-current').value,new:document.getElementById('pw-new').value});toast('密码已修改');load()}catch(e){toast(e.message)}}
+async function logout(){try{await api('/api/logout',{});location.reload()}catch(e){toast(e.message)}}
+function collectSettings(){const g=id=>document.getElementById(id)?.value??'';return{webhookUrl:g('s-webhookUrl'),webhookType:g('s-webhookType'),smtpHost:g('s-smtpHost'),smtpPort:+g('s-smtpPort')||465,smtpUser:g('s-smtpUser'),smtpPass:g('s-smtpPass'),smtpFrom:g('s-smtpFrom'),smtpTo:g('s-smtpTo'),smtpTls:g('s-smtpTls'),
+telegramBotToken:g('s-telegramBotToken'),telegramChatId:g('s-telegramChatId'),telegramApiUrl:g('s-telegramApiUrl'),
+barkServer:g('s-barkServer'),barkKey:g('s-barkKey'),barkGroup:g('s-barkGroup'),
+serverChanSendKey:g('s-serverChanSendKey'),
+pushPlusToken:g('s-pushPlusToken'),pushPlusChannel:g('s-pushPlusChannel'),pushPlusTopic:g('s-pushPlusTopic'),
+ntfyServer:g('s-ntfyServer'),ntfyTopic:g('s-ntfyTopic'),ntfyToken:g('s-ntfyToken'),
+aliyunSmsAccessKeyId:g('s-aliyunSmsAccessKeyId'),aliyunSmsAccessKeySecret:g('s-aliyunSmsAccessKeySecret'),aliyunSmsSignName:g('s-aliyunSmsSignName'),aliyunSmsTemplateCode:g('s-aliyunSmsTemplateCode'),aliyunSmsPhoneNumbers:g('s-aliyunSmsPhoneNumbers'),aliyunSmsRegionId:g('s-aliyunSmsRegionId'),aliyunSmsTemplateParam:g('s-aliyunSmsTemplateParam'),
+tencentSmsSecretId:g('s-tencentSmsSecretId'),tencentSmsSecretKey:g('s-tencentSmsSecretKey'),tencentSmsSdkAppId:g('s-tencentSmsSdkAppId'),tencentSmsSignName:g('s-tencentSmsSignName'),tencentSmsTemplateId:g('s-tencentSmsTemplateId'),tencentSmsPhoneNumbers:g('s-tencentSmsPhoneNumbers'),tencentSmsRegion:g('s-tencentSmsRegion'),tencentSmsTemplateParams:g('s-tencentSmsTemplateParams'),
+defaultSec:+g('s-defaultSec')||300,retentionDays:+g('s-retentionDays')||30}}
+async function saveSettings(){try{await api('/api/settings',collectSettings());toast('设置已保存');load()}catch(e){toast(e.message)}}
+async function testWebhook(){try{await api('/api/settings/test-webhook',collectSettings());toast('Webhook 测试已发送')}catch(e){toast(e.message)}}
+async function testEmail(){try{await api('/api/settings/test-email',collectSettings());toast('测试邮件已发送')}catch(e){toast(e.message)}}
+async function testNotify(channel,name){try{await api('/api/settings/test-notify',{...collectSettings(),channel});toast(name+' 测试已发送')}catch(e){toast(e.message)}}
+function exportP(){const a=document.createElement('a');a.href=BASE+'api/export';a.download='inkprobe-probes.json';a.click()}
+async function importP(el){try{const d=JSON.parse(await el.files[0].text());const r=await api('/api/import',d);toast(r.message);load()}catch(e){toast('导入失败：'+e.message)}}
+async function checkNow(id){toast('巡检中…');try{const r=await api('/api/probes/check',{id});toast(r.ok?'正常 · '+r.ms+' ms':'异常：'+r.message);load()}catch(e){toast(e.message)}}
+async function toggleP(id){await api('/api/probes/toggle',{id});load()}
+async function copyP(id){await api('/api/probes/copy',{id});toast('已复制探针');load()}
+async function delP(id,name){if(!confirm('删除探针「'+name+'」？巡检记录保留。'))return;await api('/api/probes/delete',{id});toast('已删除');load()}
+let editing=null;
+function editProbe(id){
+ const p=id?S.probes.find(x=>x.id==id):{name:'',type:'page',group:'',url:'',host:'',port:443,method:'GET',headers:'',body:'',expectStatus:'200',maxMs:1000,contains:'',notContains:'',regex:'',jsonPath:'',jsonExpect:'',certWarnDays:14,intervalSec:S.settings.defaultSec||300,timeoutSec:10,retries:2,enabled:true,notify:true};
+ editing=JSON.parse(JSON.stringify(p));drawEditor();
+}
+function segType(){return `<div class="seg">${Object.entries(TYPES).map(([k,v])=>`<span class="${editing.type==k?'on':''}" onclick="editing.type='${k}';drawEditor()">${v}</span>`).join('')}</div>`}
+function drawEditor(){
+ const p=editing;const http=p.type=='page'||p.type=='api';
+ $('#sheet').innerHTML=`<h2>${p.id?'编辑探针':'新建探针'}</h2><div class="hint">探什么、怎么判定、多久巡检一次；保存后立即巡检一轮</div>
+ <div class="form">
+  <div class="field"><label>探针名称</label><input class="input" id="e-name" value="${esc(p.name)}" placeholder="如 飞牛桌面"></div>
+  <div class="field"><label>探针类型</label>${segType()}</div>
+  <div class="field"><label>分组（可选）</label><input class="input" id="e-group" value="${esc(p.group||'')}" placeholder="如 家庭服务"></div>
+  <div class="field"><label>巡检间隔（秒，30–86400）</label><input class="input" type="number" id="e-intervalSec" value="${p.intervalSec}"></div>
+  ${http?`<div class="field full"><label>${p.type=='page'?'页面地址':'接口地址'}</label><input class="input mono" id="e-url" value="${esc(p.url||'')}" placeholder="https://example.com/"></div>`:''}
+  ${p.type=='api'?`<div class="field"><label>请求方法</label><select class="input" id="e-method">${['GET','POST','PUT','DELETE'].map(m=>`<option ${p.method==m?'selected':''}>${m}</option>`).join('')}</select></div>
+  <div class="field"><label>请求体 Body</label><input class="input mono" id="e-body" value="${esc(p.body||'')}" placeholder='{"ping":true}'></div>
+  <div class="field full"><label>请求头 Header（每行一个）</label><textarea class="input mono" id="e-headers" placeholder="Accept: application/json">${esc(p.headers||'')}</textarea></div>`:''}
+  ${p.type=='tcp'||p.type=='cert'?`<div class="field"><label>主机 / 域名</label><input class="input mono" id="e-host" value="${esc(p.host||'')}" placeholder="example.com 或 192.168.1.10"></div>
+  <div class="field"><label>端口</label><input class="input" type="number" id="e-port" value="${p.port||443}"></div>`:''}
+  ${p.type=='cert'?`<div class="field"><label>证书剩余提醒（天）</label><input class="input" type="number" id="e-certWarnDays" value="${p.certWarnDays||14}"></div>`:''}
+ </div>
+ <h3 style="margin:20px 0 4px;font-size:15px">判定规则</h3><div class="hint">任一不满足即判定异常；留空不判定</div>
+ <div class="form">
+  ${http?`<div class="field"><label>期望状态码（200 或 200-299）</label><input class="input" id="e-expectStatus" value="${esc(p.expectStatus||'')}"></div>
+  <div class="field"><label>内容包含</label><input class="input" id="e-contains" value="${esc(p.contains||'')}"></div>
+  <div class="field"><label>内容不包含</label><input class="input" id="e-notContains" value="${esc(p.notContains||'')}"></div>
+  <div class="field"><label>正则匹配</label><input class="input mono" id="e-regex" value="${esc(p.regex||'')}"></div>
+  <div class="field"><label>JSONPath（如 $.status）</label><input class="input mono" id="e-jsonPath" value="${esc(p.jsonPath||'')}"></div>
+  <div class="field"><label>JSON 期望值</label><input class="input" id="e-jsonExpect" value="${esc(p.jsonExpect||'')}"></div>`:''}
+  <div class="field"><label>响应时间阈值（ms，0 不限）</label><input class="input" type="number" id="e-maxMs" value="${p.maxMs||0}"></div>
+  <div class="field"><label>超时（秒）</label><input class="input" type="number" id="e-timeoutSec" value="${p.timeoutSec||10}"></div>
+  <div class="field"><label>失败重试（次）</label><input class="input" type="number" id="e-retries" value="${p.retries}"></div>
+ </div>
+ <div class="checkline"><label><input type="checkbox" id="e-enabled" ${p.enabled?'checked':''}> 启用巡检</label>
+ <label><input type="checkbox" id="e-notify" ${p.notify?'checked':''}> 异常/恢复通知</label></div>
+ <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">${p.id?`<button class="btn ghost" onclick="copyP('${p.id}');closeModal()">复制探针</button><button class="btn ghost" style="color:#c9504f" onclick="delP('${p.id}','${esc(p.name)}');closeModal()">删除</button>`:''}<span style="flex:1"></span><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn" onclick="saveProbe()">保存探针</button></div>`;
+ $('#modal').classList.add('open');
+}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#modal').addEventListener('click',e=>{if(e.target.id=='modal')closeModal()});
+async function saveProbe(){
+ const g=id=>document.getElementById(id)?.value??'';
+ const p={...editing,name:g('e-name'),group:g('e-group'),intervalSec:+g('e-intervalSec')||300,
+  url:g('e-url'),host:g('e-host'),port:+g('e-port')||0,method:g('e-method')||'GET',headers:g('e-headers'),body:g('e-body'),
+  expectStatus:g('e-expectStatus'),contains:g('e-contains'),notContains:g('e-notContains'),regex:g('e-regex'),
+  jsonPath:g('e-jsonPath'),jsonExpect:g('e-jsonExpect'),certWarnDays:+g('e-certWarnDays')||14,
+  maxMs:+g('e-maxMs')||0,timeoutSec:+g('e-timeoutSec')||10,retries:+g('e-retries')||0,
+  enabled:$('#e-enabled').checked,notify:$('#e-notify').checked};
+ try{await api('/api/probes',p);closeModal();toast('探针已保存，巡检中');setTimeout(load,600);load()}catch(e){toast(e.message)}
+}
+load();setInterval(()=>{if(page=='overview'&&!$('#modal').classList.contains('open'))load()},30000);
+</script></body></html>

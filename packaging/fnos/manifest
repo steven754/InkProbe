@@ -1,0 +1,15 @@
+appname               = inkprobe
+version               = 0.1.1
+display_name          = 墨探
+desc                  = 页面、接口、TCP 端口与证书探针，定时巡检，异常第一时间提醒，手机与电脑同一完整界面。<br><br><b>功能</b>：页面探针查状态码与关键词；接口探针支持 GET/POST/PUT/DELETE、自定义 Header/Body、JSONPath 与正则断言；TCP 探针查端口连通/超时/拒绝；证书探针查 HTTPS 证书剩余天数。判定含期望状态码、响应时间阈值、内容包含/不包含；每探针独立巡检间隔，失败重试防误报；异常与恢复双通知，支持 Webhook（企业微信/钉钉/飞书/通用）、邮件、Telegram、Bark、Server酱、PushPlus、ntfy、阿里云短信与腾讯云短信；响应趋势、24 小时/7 天可用率、巡检记录与告警中心；分组、启停、复制、导入导出。<br><b>打开方式</b>：点桌面「墨探」图标在飞牛窗口内打开，经飞牛统一网关同源访问；手机端打开同样完整。<br><b>登录说明</b>：安装时设置独立端口密码；从飞牛桌面打开无需输密码（仅管理员），直连独立端口需密码登录，密码可在应用设置里修改。<br><b>网络</b>：原生应用经飞牛统一网关访问，统一网关入口不占端口，另有可配置独立端口（默认 38476，仅 IPv4，IPv6 可在向导开启）；巡检会从 NAS 向你填写的探针地址发出请求，请只探你有权监测的服务。<br><b>系统要求</b>：飞牛 fnOS 1.2.1200 及以上。<br><b>卸载</b>：卸载向导可选择保留数据（默认，含探针配置与巡检记录）或删除全部数据。
+platform              = x86
+os_min_version        = 1.2.1200
+service_port          = ${wizard_port}
+source                = thirdparty
+maintainer            = steven
+maintainer_url        = https://github.com/steven754/InkProbe
+distributor           = steven
+desktop_uidir         = ui
+desktop_applaunchname = inkprobe.Application
+disable_authorization_path = true
+changelog             = 0.1.1 新增 Telegram、Bark、Server酱、PushPlus、ntfy、阿里云短信、腾讯云短信通知（设置页填写，每种可发送测试）。

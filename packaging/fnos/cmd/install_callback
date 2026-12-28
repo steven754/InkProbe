@@ -1,0 +1,15 @@
+#!/bin/bash
+# 保存向导配置（端口/IPv6）到 var/config.env；密码经二进制哈希写入数据目录，绝不记录明文。
+mkdir -p "${TRIM_PKGVAR}/data" 2>/dev/null
+port="${wizard_port:-38476}"
+case "$port" in ''|*[!0-9]*) port=38476;; esac
+ipv6="false"
+case "${wizard_ipv6:-}" in true|1|yes) ipv6="true";; esac
+printf 'INK_PORT=%s\nINK_IPV6=%s\n' "$port" "$ipv6" > "${TRIM_PKGVAR}/config.env"
+if [ -n "${wizard_password:-}" ]; then
+  if ! INK_DATA="${TRIM_PKGVAR}/data" INK_NEW_PASSWORD="${wizard_password}" "${TRIM_APPDEST}/inkprobe" set-password; then
+    [ -n "${TRIM_TEMP_LOGFILE:-}" ] && echo "墨探密码设置失败：密码至少 6 位，请重新安装并设置。" >> "${TRIM_TEMP_LOGFILE}"
+    exit 1
+  fi
+fi
+exit 0
