@@ -40,6 +40,24 @@ if [ ! -f "$ROOT/internal/web/icon.png" ]; then
     cp "$PKG_DIR/ICON_256.PNG" "$ROOT/internal/web/icon.png"
 fi
 
+# 内嵌前端脚本语法检查：抽取 index.html 的 <script> 用 node --check，
+# 一处语法错误会让整页卡在加载中（墨舱 0.2.7 教训）；无 node 时跳过并警告。
+if command -v node >/dev/null 2>&1; then
+    JS_TMP="$(mktemp -t inkprobe-index-XXXXXX.js)"
+    python3 - "$ROOT/internal/web/index.html" "$JS_TMP" <<'PYEOF'
+import re, sys
+html = open(sys.argv[1], encoding="utf-8").read()
+scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+assert scripts, "no <script> found in index.html"
+open(sys.argv[2], "w", encoding="utf-8").write("\n".join(scripts))
+PYEOF
+    node --check "$JS_TMP"
+    rm -f "$JS_TMP"
+    echo "前端 JS node --check 通过"
+else
+    echo "警告：未找到 node，跳过前端 JS 语法检查"
+fi
+
 mkdir -p "$DIST"
 rm -rf "$DIST/build-x86" "$DIST/build-arm"
 

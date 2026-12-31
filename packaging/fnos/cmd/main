@@ -33,7 +33,7 @@ start_process() {
     if status; then
         return 0
     fi
-    log_msg "Starting InkProbe (package user, gateway unix socket only) ..."
+    log_msg "Starting InkProbe (package user, gateway unix socket + direct port) ..."
     if [ ! -f "${BIN}" ]; then
         log_msg "ERROR: binary not found: ${BIN}"
         [ -n "${TRIM_TEMP_LOGFILE:-}" ] && echo "墨探启动失败：程序文件缺失（${BIN}），请重新安装。" >> "${TRIM_TEMP_LOGFILE}"
@@ -42,9 +42,16 @@ start_process() {
     chmod +x "${BIN}" 2>/dev/null
     rm -f "${TRIM_APPDEST}/app.sock"
     [ -f "${TRIM_PKGVAR}/config.env" ] && . "${TRIM_PKGVAR}/config.env"
+    # IPv6 默认关闭（仅 IPv4 0.0.0.0，避免公网 IPv6 暴露）；只认显式开启值，
+    # 缺失/空/"false" 等一律关闭（与向导回调、程序 parseBool 三处一致）。
+    case "$(printf '%s' "${INK_IPV6:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')" in
+        true|1|yes|on) INK_IPV6="true" ;;
+        *) INK_IPV6="false" ;;
+    esac
+    log_msg "Direct port=${INK_PORT:-38476} IPv6=${INK_IPV6}"
     INK_DATA="${DATA_DIR}" \
     INK_PORT="${INK_PORT:-38476}" \
-    INK_IPV6="${INK_IPV6:-false}" \
+    INK_IPV6="${INK_IPV6}" \
     INK_SOCKET="${TRIM_APPDEST}/app.sock" \
         "${BIN}" >> "${LOG_FILE}" 2>&1 &
     pid=$!
